@@ -520,9 +520,7 @@
   ];
 
   const oneTimeSets = [
-    { date: '2026-11-27', dayName: 'FRIDAY', club: 'MUSIC FOR THE SOUL', style: 'TECH HOUSE', time: '10:00 AM SLT', start: 10 * 60, url: 'https://maps.secondlife.com/secondlife/Falling%20Rose/43/35/2006' },
-    { date: '2026-11-29', dayName: 'SUNDAY', club: 'PASSION CALIENTE', style: 'ONE-TIME SET', time: '8:00 AM – 10:00 AM SLT', start: 8 * 60, end: 10 * 60, url: null },
-    { date: '2026-12-02', dayName: 'WEDNESDAY', club: 'AUREUM', style: 'TECH HOUSE', time: '11:30 PM SLT', start: 23 * 60 + 30, url: null },
+    { date: '2026-12-05', dayName: 'SATURDAY', club: 'MUSIC FOR THE SOUL', style: 'TECHNO · THIS SATURDAY ONLY', time: '8:30 AM SLT', start: 8 * 60 + 30, url: 'https://maps.secondlife.com/secondlife/Falling%20Rose/43/35/2006', overridesWeekly: true },
     { date: '2026-12-05', dayName: 'SATURDAY', club: 'CLUB OWL', style: 'ONE-TIME SET', time: '11:00 AM – 12:30 PM SLT', start: 11 * 60, end: 12 * 60 + 30, url: null },
     { date: '2026-12-15', dayName: 'TUESDAY', club: 'ONYX', style: 'ONE-TIME SET', time: '10:00 AM SLT', start: 10 * 60, url: 'https://maps.secondlife.com/secondlife/Angel%20Bliss/35/80/2502' }
   ];
@@ -582,6 +580,20 @@
     const dayMap = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
     const currentDay = dayMap[parts.weekday];
     const currentMinutes = Number(parts.hour) * 60 + Number(parts.minute);
+    const mfsOverride = oneTimeSets.find(set => set.overridesWeekly);
+    const mfsWeeklyEvent = $$('.agenda-list .event').find(event =>
+      $('b', event)?.textContent.trim() === 'DJ ZRØ — MUSIC FOR THE SOUL'
+      && $('.event-frequency', event)?.classList.contains('is-weekly')
+    );
+    if (mfsOverride && mfsWeeklyEvent) {
+      const [year, month, dayNumber] = mfsOverride.date.split('-').map(Number);
+      const overrideDate = `${year}-${String(month).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}`;
+      const currentDate = `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+      const description = $('span', mfsWeeklyEvent);
+      if (description) description.textContent = currentDate <= overrideDate
+        ? 'TECHNO · 8:30 AM SLT · DEC 5 ONLY'
+        : 'TECH HOUSE · 8:30 AM SLT';
+    }
 
     const liveSet = weeklySets.find(set =>
       set.day === currentDay && currentMinutes >= set.start && currentMinutes < set.end
@@ -616,7 +628,8 @@
     } else {
       selected = [...weeklyCandidates, ...oneTimeCandidates]
         .filter(candidate => candidate.target > now)
-        .sort((a, b) => a.target - b.target)[0];
+        .sort((a, b) => a.target - b.target
+          || Number(Boolean(b.set.overridesWeekly)) - Number(Boolean(a.set.overridesWeekly)))[0];
     }
     if (!selected) return;
 
