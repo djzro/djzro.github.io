@@ -520,9 +520,8 @@
   ];
 
   const oneTimeSets = [
-    { date: '2026-12-05', dayName: 'SATURDAY', club: 'MUSIC FOR THE SOUL', style: 'TECHNO · THIS SATURDAY ONLY', time: '8:30 AM SLT', start: 8 * 60 + 30, url: 'https://maps.secondlife.com/secondlife/Falling%20Rose/43/35/2006', overridesWeekly: true },
-    { date: '2026-12-05', dayName: 'SATURDAY', club: 'CLUB OWL', style: 'ONE-TIME SET', time: '11:00 AM – 12:30 PM SLT', start: 11 * 60, end: 12 * 60 + 30, url: null },
-    { date: '2026-12-15', dayName: 'TUESDAY', club: 'ONYX', style: 'ONE-TIME SET', time: '10:00 AM SLT', start: 10 * 60, url: 'https://maps.secondlife.com/secondlife/Angel%20Bliss/35/80/2502' }
+    { date: '2026-12-15', dayName: 'TUESDAY', club: 'ONYX', style: 'ONE-TIME SET', time: '10:00 AM SLT', start: 10 * 60, url: 'https://maps.secondlife.com/secondlife/Angel%20Bliss/35/80/2502' },
+    { date: '2026-12-19', dayName: 'SATURDAY', club: 'BOOM BOOM CLUB', style: 'ONE-TIME SET', time: '5:00 PM – 6:00 PM SLT', start: 17 * 60, end: 18 * 60, url: null }
   ];
 
   const slTimeFormatter = new Intl.DateTimeFormat('en-US', {
