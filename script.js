@@ -521,6 +521,7 @@
 
   const oneTimeSets = [
     { date: '2026-12-15', dayName: 'TUESDAY', club: 'ONYX', style: 'ONE-TIME SET', time: '10:00 AM SLT', start: 10 * 60, url: 'https://maps.secondlife.com/secondlife/Angel%20Bliss/35/80/2502' },
+    { date: '2026-12-15', dayName: 'TUESDAY', club: 'NODE CLUB', style: 'ONE-TIME SET', time: '9:00 PM SLT', start: 21 * 60, url: null },
     { date: '2026-12-19', dayName: 'SATURDAY', club: 'BOOM BOOM CLUB', style: 'ONE-TIME SET', time: '5:00 PM – 6:00 PM SLT', start: 17 * 60, end: 18 * 60, url: null }
   ];
 
