@@ -1065,3 +1065,36 @@ body.slide-deck { background: #fff; color: #211e20; }
   .slide-deck #agenda .agenda-events-grid { grid-template-columns: 1fr !important; gap: 8px; }
   #agenda .agenda-day-group { padding: 11px 12px 3px; }
 }
+
+/* Compact frequency labels for each set. */
+#agenda .agenda-frequency-badge {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  margin-top: 2px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .055em;
+  line-height: 1.35;
+}
+#agenda .agenda-frequency-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#agenda .agenda-frequency-badge.badge-weekly {
+  color: #a20b18;
+  border-color: #e7b7bd;
+  background: #fff1f2;
+}
+#agenda .agenda-frequency-badge.badge-once {
+  color: #343036;
+  border-color: #cbc6c6;
+  background: #f2efed;
+}

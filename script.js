@@ -217,12 +217,11 @@
         groups.set(day, group);
         schedule.appendChild(group);
       }
-      if (!isWeekly) {
-        const dateLabel = document.createElement('small');
-        dateLabel.className = 'agenda-once-date';
-        dateLabel.textContent = `${$('.event-date', event)?.textContent || 'DATE TO BE CONFIRMED'} · ${frequency.textContent}`;
-        event.children[1]?.appendChild(dateLabel);
-      }
+      const badge = document.createElement('small');
+      badge.className = `agenda-frequency-badge ${isWeekly ? 'badge-weekly' : 'badge-once'}`;
+      const dateText = $('.event-date', event)?.textContent.trim();
+      badge.textContent = isWeekly ? 'WEEKLY RESIDENT' : `${frequency.textContent}${dateText ? ` · ${dateText}` : ''}`;
+      event.children[1]?.appendChild(badge);
       groups.get(day).appendChild(event);
     });
 
