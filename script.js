@@ -183,12 +183,13 @@
     updateSltClock();
     window.setInterval(updateSltClock, 15000);
   }
-  // Keep every set in one calendar-style grid while clearly labeling its type.
+  // Group the lineup by weekday for a compact schedule.
   const agendaList = $('.agenda-list');
   if (agendaList) {
     const dayNames = { MON: 'MONDAY', TUE: 'TUESDAY', WED: 'WEDNESDAY', THU: 'THURSDAY', FRI: 'FRIDAY', SAT: 'SATURDAY', SUN: 'SUNDAY' };
     const schedule = document.createElement('div');
     schedule.className = 'agenda-events-grid';
+    const groups = new Map();
     $$('.event', agendaList).forEach(event => {
       const day = $('strong', event)?.textContent.trim();
       const frequency = $('.event-frequency', event);
@@ -196,13 +197,33 @@
       const isWeekly = frequency.classList.contains('is-weekly');
       event.classList.add(isWeekly ? 'agenda-resident' : 'agenda-one-time');
       frequency.textContent = event.classList.contains('cover-set') ? 'COVER SET' : (isWeekly ? 'RESIDENT' : 'ONE-TIME SET');
+      const description = $('span', event);
+      if (description) {
+        description.textContent = description.textContent.replace(/^(WEEKLY RESIDENT SET|ONE-TIME SET)\s*·\s*/, '');
+      }
       if (!isWeekly && !$('.event-date', event)) {
         const date = document.createElement('small');
         date.className = 'event-date';
         date.textContent = 'DATE TO BE CONFIRMED';
         event.firstElementChild?.appendChild(date);
       }
-      schedule.appendChild(event);
+      if (!groups.has(day)) {
+        const group = document.createElement('div');
+        group.className = 'agenda-day-group';
+        const heading = document.createElement('h3');
+        heading.className = 'agenda-day-title';
+        heading.textContent = dayNames[day];
+        group.appendChild(heading);
+        groups.set(day, group);
+        schedule.appendChild(group);
+      }
+      if (!isWeekly) {
+        const dateLabel = document.createElement('small');
+        dateLabel.className = 'agenda-once-date';
+        dateLabel.textContent = `${$('.event-date', event)?.textContent || 'DATE TO BE CONFIRMED'} · ${frequency.textContent}`;
+        event.children[1]?.appendChild(dateLabel);
+      }
+      groups.get(day).appendChild(event);
     });
 
     agendaList.replaceChildren(schedule);
@@ -509,6 +530,7 @@
   // Dynamic NEXT SET based on Second Life Time (America/Los_Angeles).
   const weeklySets = [
     { day: 1, dayName: 'MONDAY', club: 'SIRENS BEACH', style: 'WEEKLY RESIDENT SET', time: '12:00 AM – 2:00 AM SLT', start: 0, end: 2 * 60, url: null },
+    { day: 2, dayName: 'TUESDAY', club: 'AUREUM CLUB', style: 'WEEKLY RESIDENT SET', time: '6:00 AM – 7:00 AM SLT', start: 6 * 60, end: 7 * 60, url: null },
     { day: 2, dayName: 'TUESDAY', club: 'KRUSH', time: '12:00 PM – 2:00 PM SLT', start: 12 * 60, end: 14 * 60, url: 'https://maps.secondlife.com/secondlife/Love%20is%20Love/74/9/2086' },
     { day: 2, dayName: 'TUESDAY', club: 'BOOM BOOM CLUB', style: 'WEEKLY RESIDENT SET', time: '5:00 PM SLT', start: 17 * 60, url: null },
     { day: 3, dayName: 'WEDNESDAY', club: 'AUREUM', style: 'WEEKLY RESIDENT SET', time: '11:30 PM SLT', start: 23 * 60 + 30, url: null },
@@ -684,21 +706,22 @@
   };
 
   $$('.agenda-list .event').forEach(event => {
-    if ($('.event-actions', event)) return;
-    const title = ($('b', event)?.textContent || '').toUpperCase();
-    const club = title.includes('KRUSH') ? 'KRUSH' : title.includes('SOHO') ? 'SOHO' : null;
-    if (!club) return;
-
-    const actions = document.createElement('div');
-    actions.className = 'event-actions';
+    const title = $('b', event);
+    if (!title) return;
+    const existingLink = $('.teleport-button', event);
+    const name = title.textContent.toUpperCase();
+    const club = name.includes('KRUSH') ? 'KRUSH' : name.includes('SOHO') ? 'SOHO' : null;
+    const url = existingLink?.href || (club && teleportLinks[club]);
+    if (!url) return;
     const link = document.createElement('a');
-    link.href = teleportLinks[club];
-    link.className = 'teleport-button';
-    link.textContent = `↗ TELEPORT TO ${club}`;
+    link.href = url;
+    link.className = 'agenda-club-link';
+    link.textContent = title.textContent;
+    link.setAttribute('aria-label', `${title.textContent} — teleport to club`);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    actions.appendChild(link);
-    event.appendChild(actions);
+    title.replaceChildren(link);
+    $('.event-actions', event)?.remove();
   });
 
   // Live public Flickr photostream via Flickr JSONP feed.
