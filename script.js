@@ -534,7 +534,7 @@
     { day: 2, dayName: 'TUESDAY', club: 'BOOM BOOM CLUB', style: 'WEEKLY RESIDENT SET', time: '5:00 PM SLT', start: 17 * 60, url: null },
     { day: 3, dayName: 'WEDNESDAY', club: 'AUREUM', style: 'WEEKLY RESIDENT SET', time: '11:30 PM SLT', start: 23 * 60 + 30, url: null },
     { day: 4, dayName: 'THURSDAY', club: 'GOLDEN CROWS', style: 'WEEKLY RESIDENT SET', time: '6:00 AM – 7:30 AM SLT', start: 6 * 60, end: 7 * 60 + 30, url: null },
-    { day: 4, dayName: 'THURSDAY', club: 'DC RHYTHMS', style: 'WEEKLY RESIDENT SET', time: '1:00 PM – 2:30 PM SLT', start: 13 * 60, end: 14 * 60 + 30, url: null },
+    { day: 4, dayName: 'THURSDAY', club: 'DC RHYTHMS', startsOn: '2027-01-07', style: 'WEEKLY RESIDENT SET', time: '1:00 PM – 2:30 PM SLT', start: 13 * 60, end: 14 * 60 + 30, url: null },
     { day: 5, dayName: 'FRIDAY', club: 'SOHO CLUB', time: '9:00 AM – 10:30 AM SLT', start: 9 * 60, end: 10 * 60 + 30, url: 'https://maps.secondlife.com/secondlife/Soho%20Island/60/192/3024' },
     { day: 6, dayName: 'SATURDAY', club: 'THE INDECENT CLUB', time: '1:30 PM – 3:00 PM SLT', start: 13 * 60 + 30, end: 15 * 60, url: 'http://maps.secondlife.com/secondlife/Red%20Room/225/30/2010' },
     { day: 6, dayName: 'SATURDAY', club: 'KRUSH', time: '8:00 PM – 10:00 PM SLT', start: 20 * 60, end: 22 * 60, url: 'https://maps.secondlife.com/secondlife/Love%20is%20Love/74/9/2086' }
@@ -618,8 +618,9 @@
         : 'TECH HOUSE · 8:30 AM SLT';
     }
 
+    const localDate = `${parts.year}-${parts.month}-${parts.day}`;
     const liveSet = weeklySets.find(set =>
-      set.day === currentDay && currentMinutes >= set.start && currentMinutes < set.end
+      (!set.startsOn || localDate >= set.startsOn) && set.day === currentDay && currentMinutes >= set.start && currentMinutes < set.end
     );
     const liveOneTimeSet = oneTimeSets.find(set => {
       if (!set.end) return false;
@@ -632,6 +633,11 @@
       const dayOffset = (set.day - currentDay + 7) % 7;
       let target = slDateTimeToInstant(parts, dayOffset * 1440 + set.start);
       if (target <= now) target = slDateTimeToInstant(parts, (dayOffset + 7) * 1440 + set.start);
+      if (set.startsOn) {
+        const [year, month, day] = set.startsOn.split('-').map(Number);
+        const first = slDateTimeToInstant({ year, month, day }, set.start);
+        if (target < first) target = first;
+      }
       return { set, target, isLive: false };
     });
     const oneTimeCandidates = oneTimeSets.map(set => {
